@@ -1,0 +1,197 @@
+{
+  "info": {
+    "name": "PS5_ClauseScan",
+    "description": "Postman collection for ClauseScan: Contract Clause Risk & Missing-Provision Analyzer.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "contract_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Create Clause Template (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base_url}}/api/v1/clauses",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Strict Confidentiality\",\n  \"category\": \"Confidentiality\",\n  \"type\": \"MANDATORY\",\n  \"reference_text\": \"Both parties shall keep all proprietary and non-public information confidential for two years.\",\n  \"weight\": 1.4\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 201 Created', () => pm.response.to.have.status(201));"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. List Clause Templates (200 OK)",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/clauses"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Analyze High-Risk Contract PDF (200 OK)",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/contracts/analyze",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample_contracts/high_risk_contract.pdf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "if (data.contract_id) { pm.collectionVariables.set('contract_id', data.contract_id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Analyze Compliant Contract PDF (200 OK)",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/contracts/analyze",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample_contracts/compliant_contract.pdf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Analyze Corrupted/Invalid PDF File (400 Bad Request)",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/contracts/analyze",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample_contracts/corrupted.pdf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 400 Bad Request', () => pm.response.to.have.status(400));"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Analyze Non-PDF Upload (400 Bad Request)",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/contracts/analyze",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "README.md"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 400 Bad Request', () => pm.response.to.have.status(400));"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Get Contract Detail Breakdown (200 OK)",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/contracts/{{contract_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Delete Contract Record (200 OK)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/v1/contracts/{{contract_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Contract Analytics Aggregation (200 OK)",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/contracts/stats"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"]
+          }
+        }
+      ]
+    }
+  ]
+}

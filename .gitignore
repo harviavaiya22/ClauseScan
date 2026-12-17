@@ -1,0 +1,25 @@
+
+# Python virtual environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment variables
+.env
+.env.*
+
+# Uploaded files
+uploads/
+
+# Model weights
+*.pt
+*.h5
+*.keras
+*.joblib
+
+# IDE
+.vscode/

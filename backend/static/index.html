@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10172a">
+    <title>ClauseScan | Contract Intelligence</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-icon">C</div>
+            <div>
+                <h2>ClauseScan</h2>
+                <span>LEGAL INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <nav class="navigation">
+            <a href="#dashboard" class="nav-item active" data-section="dashboard">
+                <span>▦</span> Dashboard
+            </a>
+            <a href="#analyzer" class="nav-item" data-section="analyzer">
+                <span>⌕</span> Contract Analyzer
+            </a>
+            <a href="#history" class="nav-item" data-section="history">
+                <span>▤</span> Contract History
+            </a>
+            <a href="#templates" class="nav-item" data-section="templates">
+                <span>⚙</span> Clause Templates
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>System Status</strong>
+                    <small>ClauseScan workspace</small>
+                </div>
+            </div>
+            <div class="sidebar-footer">Powered by MiniLM AI</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="mobile-menu" id="mobileMenu">☰</button>
+                <div>
+                    <p class="breadcrumb">Workspace / <span id="breadcrumbName">Dashboard</span></p>
+                    <h1 id="pageTitle">Contract Intelligence Dashboard</h1>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <span class="system-badge">
+                    <span class="status-dot"></span> AI Engine Ready
+                </span>
+                <div class="avatar">CS</div>
+            </div>
+        </header>
+
+        <div class="page-container">
+
+            <!-- DASHBOARD -->
+            <section id="dashboardSection" class="page-section">
+
+                <div class="welcome-row">
+                    <div>
+                        <h2>Contract Risk Overview</h2>
+                        <p>Analyze legal documents and identify potential contractual risks.</p>
+                    </div>
+                    <button class="btn btn-primary" id="newAnalysisBtn">
+                        + Analyze Contract
+                    </button>
+                </div>
+
+                <!-- STAT CARDS -->
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-icon blue">▤</div>
+                        <p>Total Contracts</p>
+                        <h2 id="totalContracts">0</h2>
+                        <span class="stat-description">Documents analyzed</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon purple">◈</div>
+                        <p>Average Risk Score</p>
+                        <h2 id="averageRisk">0.0</h2>
+                        <span class="stat-description">Out of 100</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon red">⚑</div>
+                        <p>Flagged Risk Categories</p>
+                        <h2 id="flaggedCategories">0</h2>
+                        <span class="stat-description">Categories identified</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">✓</div>
+                        <p>Clause Templates</p>
+                        <h2 id="templateCount">0</h2>
+                        <span class="stat-description">Configured definitions</span>
+                    </div>
+
+                </div>
+
+                <!-- UPLOAD SECTION -->
+                <div class="section-heading" id="analyzer">
+                    <div>
+                        <h2>Analyze a Contract</h2>
+                        <p>Upload an NDA, service agreement or other legal PDF.</p>
+                    </div>
+                </div>
+
+                <div class="upload-card">
+                    <div class="drop-zone" id="dropZone">
+                        <input type="file" id="pdfInput" accept=".pdf,application/pdf" hidden>
+
+                        <div class="upload-icon">↑</div>
+                        <h3>Drag and drop your contract here</h3>
+                        <p>or click below to browse files</p>
+
+                        <button class="btn btn-secondary" id="browseBtn">
+                            Browse PDF
+                        </button>
+
+                        <div class="upload-restrictions">
+                            <span>PDF ONLY</span>
+                            <span>MAXIMUM SIZE: 3 MB</span>
+                        </div>
+                    </div>
+
+                    <div class="selected-file hidden" id="selectedFile">
+                        <div class="file-icon">PDF</div>
+                        <div class="file-info">
+                            <strong id="fileName">contract.pdf</strong>
+                            <small id="fileSize">0 KB</small>
+                        </div>
+                        <button class="icon-button" id="removeFile" title="Remove file">✕</button>
+                    </div>
+
+                    <div class="progress-area hidden" id="progressArea">
+                        <div class="progress-label">
+                            <span id="progressText">Uploading contract...</span>
+                            <strong id="progressPercent">0%</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <small id="processingMessage">Preparing document analysis...</small>
+                    </div>
+
+                    <div class="upload-actions">
+                        <span class="helper-text">Your document is processed by the ClauseScan AI engine.</span>
+                        <button class="btn btn-primary" id="analyzeBtn" disabled>
+                            Analyze Contract →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ANALYSIS RESULTS -->
+                <div class="results-section hidden" id="resultsSection">
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Analysis Results</h2>
+                            <p id="resultFilename">Contract analysis report</p>
+                        </div>
+                        <span id="resultRiskBadge" class="risk-badge">LOW RISK</span>
+                    </div>
+
+                    <div class="results-grid">
+
+                        <!-- GAUGE -->
+                        <div class="panel risk-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>Contract Risk Score</h3>
+                                    <p>Overall contractual exposure</p>
+                                </div>
+                            </div>
+
+                            <div class="gauge-wrapper">
+                                <div class="risk-gauge" id="riskGauge">
+                                    <div class="gauge-inner">
+                                        <strong id="riskScore">0</strong>
+                                        <span>/ 100</span>
+                                        <small>RISK SCORE</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="risk-description">
+                                <span class="status-dot" id="riskDot"></span>
+                                <strong id="riskDescription">Low Risk</strong>
+                            </div>
+                            <p class="gauge-note">Higher scores indicate greater contractual risk.</p>
+                        </div>
+
+                        <!-- MISSING PROVISIONS -->
+                        <div class="panel missing-panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>Missing Mandatory Provisions</h3>
+                                    <p>Important clauses not adequately identified</p>
+                                </div>
+                                <span class="count-badge warning" id="missingCount">0</span>
+                            </div>
+
+                            <div id="missingList" class="missing-list">
+                                <div class="empty-state">No missing provisions found.</div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- FLAGGED CLAUSES -->
+                    <div class="panel clause-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Clause-by-Clause Analysis</h3>
+                                <p>Detected contractual risks and semantic matches</p>
+                            </div>
+                            <span class="count-badge" id="flaggedCount">0</span>
+                        </div>
+
+                        <div id="clauseList" class="clause-list">
+                            <div class="empty-state">No flagged clauses found.</div>
+                        </div>
+                    </div>
+
+                    <div class="report-meta">
+                        <span id="contractId"></span>
+                        <span id="analysisDate"></span>
+                    </div>
+
+                </div>
+
+                <!-- CATEGORY ANALYTICS -->
+                <div class="panel analytics-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Risk Category Breakdown</h3>
+                            <p>Most frequently flagged risk categories across contracts</p>
+                        </div>
+                    </div>
+                    <div id="categoryBreakdown" class="category-breakdown">
+                        <div class="empty-state">No analytics available yet.</div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- HISTORY -->
+            <section id="historySection" class="page-section hidden">
+
+                <div class="welcome-row">
+                    <div>
+                        <h2>Contract History</h2>
+                        <p>Review previously analyzed contracts.</p>
+                    </div>
+                    <button class="btn btn-primary" id="historyAnalyzeBtn">+ New Analysis</button>
+                </div>
+
+                <div class="panel">
+                    <div class="history-toolbar">
+                        <input type="search" id="historySearch" placeholder="Search contract filename...">
+
+                        <select id="riskFilter">
+                            <option value="">All Risk Levels</option>
+                            <option value="HIGH">High Risk</option>
+                            <option value="MEDIUM">Medium Risk</option>
+                            <option value="LOW">Low Risk</option>
+                        </select>
+
+                        <button class="btn btn-secondary" id="refreshHistory">Refresh</button>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>CONTRACT</th>
+                                    <th>RISK SCORE</th>
+                                    <th>RISK LEVEL</th>
+                                    <th>FLAGGED</th>
+                                    <th>MISSING</th>
+                                    <th>DATE</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTable">
+                                <tr><td colspan="7" class="empty-state">No contracts analyzed yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination">
+                        <button class="btn btn-secondary" id="prevPage">Previous</button>
+                        <span id="pageInfo">Page 1</span>
+                        <button class="btn btn-secondary" id="nextPage">Next</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TEMPLATES -->
+            <section id="templatesSection" class="page-section hidden">
+
+                <div class="welcome-row">
+                    <div>
+                        <h2>Clause Template Management</h2>
+                        <p>Configure standard legal risk and mandatory provisions.</p>
+                    </div>
+                    <button class="btn btn-primary" id="openTemplateDrawer">+ Add Template</button>
+                </div>
+
+                <div class="template-summary">
+                    <div class="stat-card">
+                        <p>Risk Templates</p>
+                        <h2 id="riskTemplateCount">0</h2>
+                    </div>
+                    <div class="stat-card">
+                        <p>Mandatory Templates</p>
+                        <h2 id="mandatoryTemplateCount">0</h2>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="history-toolbar">
+                        <input type="search" id="templateSearch" placeholder="Search templates...">
+                        <select id="templateTypeFilter">
+                            <option value="">All Types</option>
+                            <option value="RISK">Risk</option>
+                            <option value="MANDATORY">Mandatory</option>
+                        </select>
+                    </div>
+
+                    <div id="templateList" class="template-list">
+                        <div class="empty-state">Loading templates...</div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<!-- TEMPLATE DRAWER -->
+<div class="drawer-overlay hidden" id="drawerOverlay"></div>
+
+<aside class="template-drawer" id="templateDrawer">
+    <div class="drawer-header">
+        <div>
+            <h2>Add Clause Template</h2>
+            <p>Define a new legal clause reference.</p>
+        </div>
+        <button class="icon-button" id="closeTemplateDrawer">✕</button>
+    </div>
+
+    <form id="templateForm">
+
+        <label for="templateTitle">Template Title</label>
+        <input type="text" id="templateTitle" minlength="2" required
+               placeholder="e.g. Standard Governing Law">
+
+        <label for="templateCategory">Category</label>
+        <input type="text" id="templateCategory" minlength="2" required
+               placeholder="e.g. Governing Law">
+
+        <label for="templateType">Template Type</label>
+        <select id="templateType" required>
+            <option value="RISK">RISK</option>
+            <option value="MANDATORY">MANDATORY</option>
+        </select>
+
+        <label for="templateWeight">Risk Weight (0.1 – 5.0)</label>
+        <input type="number" id="templateWeight" min="0.1" max="5"
+               step="0.1" value="1.0" required>
+
+        <label for="templateReference">Reference Legal Text</label>
+        <textarea id="templateReference" rows="7" minlength="10" required
+                  placeholder="Enter the reference legal wording used for semantic matching..."></textarea>
+
+        <div class="drawer-note">
+            The reference text will be converted into an embedding using MiniLM.
+        </div>
+
+        <div class="drawer-actions">
+            <button type="button" class="btn btn-secondary" id="cancelTemplate">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="saveTemplateBtn">Save Template</button>
+        </div>
+    </form>
+</aside>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
